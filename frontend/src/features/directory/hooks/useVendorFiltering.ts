@@ -1,5 +1,5 @@
-import { LATITUDE_PARAM, LONGITUDE_PARAM } from "@/lib/constants";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { LATITUDE_PARAM, LONGITUDE_PARAM, SORT_PARAM } from "@/lib/constants";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { filterVendorsByLocation, isCountrySelection, isStateSelection, searchVendors } from "@/features/directory/api/searchVendors";
 import { VendorByDistance, VendorTag } from "@/types/vendor";
 import { LocationResult } from "@/types/location";
@@ -33,7 +33,6 @@ export const useVendorFiltering = ({
   // data the server already computed.
   const [vendorsInRadius, setVendorsInRadius] = useState<VendorByDistance[]>(vendors);
   const [loading, setLoading] = useState(false);
-  const [sortOption, setSortOption] = useState<SortOption>(SORT_OPTIONS.DEFAULT);
 
   // Keyed to what the server data actually describes (an explicit prop),
   // not to whatever `selectedLocation`/`isLocationResolving` state happens
@@ -48,9 +47,23 @@ export const useVendorFiltering = ({
   );
   const hasUsedServerData = useRef(false);
 
-  const { getParam } = useURLFiltersContext();
+  const { getParam, setParam } = useURLFiltersContext();
   const urlLat = getParam(LATITUDE_PARAM);
   const urlLon = getParam(LONGITUDE_PARAM);
+
+  // Sort lives in the URL (like the other filters) so it survives navigating
+  // into a vendor profile and back. Unknown/missing values fall back to default.
+  const urlSort = getParam(SORT_PARAM);
+  const sortOption = useMemo<SortOption>(
+    () => Object.values(SORT_OPTIONS).find((opt) => opt.name === urlSort) ?? SORT_OPTIONS.DEFAULT,
+    [urlSort]
+  );
+  const setSortOption = useCallback(
+    (option: SortOption) => {
+      setParam(SORT_PARAM, option.name === SORT_OPTIONS.DEFAULT.name ? null : option.name);
+    },
+    [setParam]
+  );
 
   useEffect(() => {
     let cancelled = false;

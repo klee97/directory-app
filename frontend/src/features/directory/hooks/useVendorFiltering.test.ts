@@ -3,10 +3,13 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useVendorFiltering } from "@/features/directory/hooks/useVendorFiltering";
 import { LOCATION_TYPE_CITY, LOCATION_TYPE_COUNTRY, LocationResult } from "@/types/location";
 import { VendorByDistance } from "@/types/vendor";
+import { SORT_OPTIONS } from "@/types/sort";
+import { SORT_PARAM } from "@/lib/constants";
 
-const getParamMock = vi.fn(() => null);
+const getParamMock = vi.fn((_key: string): string | null => null);
+const setParamMock = vi.fn();
 vi.mock("@/contexts/URLFiltersContext", () => ({
-  useURLFiltersContext: () => ({ getParam: getParamMock }),
+  useURLFiltersContext: () => ({ getParam: getParamMock, setParam: setParamMock }),
 }));
 
 const getVendorsByLocationMock = vi.fn();
@@ -141,5 +144,42 @@ describe("useVendorFiltering — isLocationResolving contract", () => {
     rerender({ isLocationResolving: false, selectedLocation: null });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
+  });
+});
+describe("useVendorFiltering — sort persisted in URL", () => {
+  const pricedVendors = [
+    makeVendor({ id: "cheap", bridal_makeup_price: 100 }),
+    makeVendor({ id: "pricey", bridal_makeup_price: 500 }),
+  ];
+
+  it("defaults to the default sort when no sort param is present", () => {
+    const { result } = setup();
+    expect(result.current.sortOption).toBe(SORT_OPTIONS.DEFAULT);
+  });
+
+  it("restores the sort option from the URL (e.g. after navigating back)", () => {
+    getParamMock.mockImplementation((key: string) =>
+      key === SORT_PARAM ? SORT_OPTIONS.PRICE_DESC.name : null
+    );
+    const { result } = setup({ vendors: pricedVendors });
+
+    expect(result.current.sortOption).toBe(SORT_OPTIONS.PRICE_DESC);
+    expect(result.current.searchedAndSortedVendors.map((v) => v.id)).toEqual(["pricey", "cheap"]);
+  });
+
+  it("falls back to default for an unknown sort param", () => {
+    getParamMock.mockImplementation((key: string) => (key === SORT_PARAM ? "bogus" : null));
+    const { result } = setup();
+    expect(result.current.sortOption).toBe(SORT_OPTIONS.DEFAULT);
+  });
+
+  it("writes the selected sort to the URL, and clears it for default", () => {
+    const { result } = setup();
+
+    result.current.setSortOption(SORT_OPTIONS.PRICE_ASC);
+    expect(setParamMock).toHaveBeenLastCalledWith(SORT_PARAM, SORT_OPTIONS.PRICE_ASC.name);
+
+    result.current.setSortOption(SORT_OPTIONS.DEFAULT);
+    expect(setParamMock).toHaveBeenLastCalledWith(SORT_PARAM, null);
   });
 });
