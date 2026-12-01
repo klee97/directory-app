@@ -183,3 +183,28 @@ describe("useVendorFiltering — sort persisted in URL", () => {
     expect(setParamMock).toHaveBeenLastCalledWith(SORT_PARAM, null);
   });
 });
+
+describe("useVendorFiltering — price sort uses the displayed starting price", () => {
+  // Regression: sort used bridal_makeup_price only, so a vendor with a $250
+  // bridal makeup price but a $175 bridesmaid price was ranked by $250, while
+  // a vendor showing $200 (via bridal hair) sorted after it.
+  const grace = makeVendor({ id: "grace", bridal_makeup_price: 250, bridesmaid_makeup_price: 175 });
+  const other = makeVendor({ id: "other", bridal_makeup_price: 300, bridal_hair_price: 200 });
+  const unpriced = makeVendor({ id: "unpriced" });
+
+  it("sorts low to high by lowest listed price, unpriced last", () => {
+    getParamMock.mockImplementation((key: string) =>
+      key === SORT_PARAM ? SORT_OPTIONS.PRICE_ASC.name : null
+    );
+    const { result } = setup({ vendors: [unpriced, other, grace] });
+    expect(result.current.searchedAndSortedVendors.map((v) => v.id)).toEqual(["grace", "other", "unpriced"]);
+  });
+
+  it("sorts high to low by lowest listed price, unpriced last", () => {
+    getParamMock.mockImplementation((key: string) =>
+      key === SORT_PARAM ? SORT_OPTIONS.PRICE_DESC.name : null
+    );
+    const { result } = setup({ vendors: [unpriced, grace, other] });
+    expect(result.current.searchedAndSortedVendors.map((v) => v.id)).toEqual(["other", "grace", "unpriced"]);
+  });
+});

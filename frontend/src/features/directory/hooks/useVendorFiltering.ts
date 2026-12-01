@@ -6,6 +6,7 @@ import { LocationResult } from "@/types/location";
 import { SORT_OPTIONS, SortOption } from "@/types/sort";
 import { useURLFiltersContext } from "@/contexts/URLFiltersContext";
 import { getVendorsByLocation } from "@/features/directory/api/fetchVendorsByLocation";
+import { getLowestPrice } from "@/lib/vendor/getLowestPrice";
 
 export const useVendorFiltering = ({
   vendors,
@@ -184,19 +185,11 @@ export const useVendorFiltering = ({
         break;
 
       case SORT_OPTIONS.PRICE_ASC:
-        sortedVendors.sort((a, b) => {
-          if (a.bridal_makeup_price === null) return 1;
-          if (b.bridal_makeup_price === null) return -1;
-          return a.bridal_makeup_price - b.bridal_makeup_price;
-        });
+        sortedVendors.sort((a, b) => comparePrice(a, b, 'asc'));
         break;
 
       case SORT_OPTIONS.PRICE_DESC:
-        sortedVendors.sort((a, b) => {
-          if (a.bridal_makeup_price === null) return 1;
-          if (b.bridal_makeup_price === null) return -1;
-          return b.bridal_makeup_price - a.bridal_makeup_price;
-        });
+        sortedVendors.sort((a, b) => comparePrice(a, b, 'desc'));
         break;
 
       case SORT_OPTIONS.DISTANCE_ASC:
@@ -225,6 +218,17 @@ export const useVendorFiltering = ({
     setLoading
   };
 };
+
+// Sorts by the same "starting at" price shown on the card and profile.
+// Vendors without pricing always go last, regardless of direction.
+function comparePrice(a: VendorByDistance, b: VendorByDistance, direction: 'asc' | 'desc'): number {
+  const priceA = getLowestPrice(a);
+  const priceB = getLowestPrice(b);
+  if (priceA === null && priceB === null) return 0;
+  if (priceA === null) return 1;
+  if (priceB === null) return -1;
+  return direction === 'asc' ? priceA - priceB : priceB - priceA;
+}
 
 function getVendorPriority(vendor: VendorByDistance): number {
   if (vendor.is_premium || vendor.verified_at) return 0;

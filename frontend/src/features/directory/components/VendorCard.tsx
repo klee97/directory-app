@@ -22,6 +22,7 @@ import FilterChip from '@/components/ui/FilterChip';
 import VendorCardImage from './VendorCardImage';
 import { getTodaySeed, shuffleMediaWithSeed } from '@/lib/randomize';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
+import { getLowestPrice } from '@/lib/vendor/getLowestPrice';
 
 function formatVendorLocation(vendor: VendorByDistance): string {
   const city = vendor.city ? CITY_ABBREVIATIONS[vendor.city] || vendor.city : null;
@@ -88,12 +89,8 @@ export const VendorCard = ({
 
   const theme = useTheme();
   const placeholderImage = (theme.palette.mode === 'light') ? PlaceholderImage : PlaceholderImageGray;
-  const lowestServicePrice = Math.min(
-    vendor.bridal_hair_price ?? Infinity,
-    vendor.bridal_makeup_price ?? Infinity
-  )
-
-  const hasPricing = lowestServicePrice < Infinity;
+  const lowestServicePrice = getLowestPrice(vendor);
+  const hasPricing = lowestServicePrice !== null;
   const showImageCarousel = vendor.is_premium && vendor.images.length > 1;
 
   const trackCardClick = () => {
