@@ -1,9 +1,10 @@
 import Box from '@mui/material/Box';
 import { PageBlogPost } from '@/features/blog/api/getBlogPosts';
 import { isDevOrPreview } from '@/lib/env/env';
-import { RefreshButton } from './RefreshButton';
 import { BlogContent } from './BlogContent';
 import { FILTER_KEY_CATEGORY, FILTER_KEY_CULTURE, FILTER_KEY_LOCATION, FilterKey } from './postLabels';
+import RevalidateButton from '@/components/devTools/RevalidateButton';
+import { revalidateBlog } from '@/lib/actions/revalidate';
 
 const FEATURED_POST_TAG_ID = 'featured';
 
@@ -56,8 +57,12 @@ export function ArticleTable({ posts }: ArticleTableProps) {
   const filterGroups = allGroups.filter((g) => g.options.length > 0);
 
   const refreshButton = isDevOrPreview() ? (
-    <Box sx={{ mb: 2, display: 'flex' }}>
-      <RefreshButton />
+    <Box>
+      <RevalidateButton
+        label="Refresh Blog"
+        color="info"
+        action={revalidateBlog}
+      />
     </Box>
   ) : undefined;
 
