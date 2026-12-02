@@ -1,11 +1,12 @@
-import { LATITUDE_PARAM, LONGITUDE_PARAM } from "@/lib/constants";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { LATITUDE_PARAM, LONGITUDE_PARAM, SORT_PARAM } from "@/lib/constants";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { filterVendorsByLocation, isCountrySelection, isStateSelection, searchVendors } from "@/features/directory/api/searchVendors";
 import { VendorByDistance, VendorTag } from "@/types/vendor";
 import { LocationResult } from "@/types/location";
 import { SORT_OPTIONS, SortOption } from "@/types/sort";
 import { useURLFiltersContext } from "@/contexts/URLFiltersContext";
 import { getVendorsByLocation } from "@/features/directory/api/fetchVendorsByLocation";
+import { getLowestPrice } from "@/lib/vendor/getLowestPrice";
 
 export const useVendorFiltering = ({
   vendors,
@@ -33,7 +34,6 @@ export const useVendorFiltering = ({
   // data the server already computed.
   const [vendorsInRadius, setVendorsInRadius] = useState<VendorByDistance[]>(vendors);
   const [loading, setLoading] = useState(false);
-  const [sortOption, setSortOption] = useState<SortOption>(SORT_OPTIONS.DEFAULT);
 
   // Keyed to what the server data actually describes (an explicit prop),
   // not to whatever `selectedLocation`/`isLocationResolving` state happens
@@ -48,9 +48,23 @@ export const useVendorFiltering = ({
   );
   const hasUsedServerData = useRef(false);
 
-  const { getParam } = useURLFiltersContext();
+  const { getParam, setParam } = useURLFiltersContext();
   const urlLat = getParam(LATITUDE_PARAM);
   const urlLon = getParam(LONGITUDE_PARAM);
+
+  // Sort lives in the URL (like the other filters) so it survives navigating
+  // into a vendor profile and back. Unknown/missing values fall back to default.
+  const urlSort = getParam(SORT_PARAM);
+  const sortOption = useMemo<SortOption>(
+    () => Object.values(SORT_OPTIONS).find((opt) => opt.name === urlSort) ?? SORT_OPTIONS.DEFAULT,
+    [urlSort]
+  );
+  const setSortOption = useCallback(
+    (option: SortOption) => {
+      setParam(SORT_PARAM, option.name === SORT_OPTIONS.DEFAULT.name ? null : option.name);
+    },
+    [setParam]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -171,19 +185,11 @@ export const useVendorFiltering = ({
         break;
 
       case SORT_OPTIONS.PRICE_ASC:
-        sortedVendors.sort((a, b) => {
-          if (a.bridal_makeup_price === null) return 1;
-          if (b.bridal_makeup_price === null) return -1;
-          return a.bridal_makeup_price - b.bridal_makeup_price;
-        });
+        sortedVendors.sort((a, b) => comparePrice(a, b, 'asc'));
         break;
 
       case SORT_OPTIONS.PRICE_DESC:
-        sortedVendors.sort((a, b) => {
-          if (a.bridal_makeup_price === null) return 1;
-          if (b.bridal_makeup_price === null) return -1;
-          return b.bridal_makeup_price - a.bridal_makeup_price;
-        });
+        sortedVendors.sort((a, b) => comparePrice(a, b, 'desc'));
         break;
 
       case SORT_OPTIONS.DISTANCE_ASC:
@@ -212,6 +218,17 @@ export const useVendorFiltering = ({
     setLoading
   };
 };
+
+// Sorts by the same "starting at" price shown on the card and profile.
+// Vendors without pricing always go last, regardless of direction.
+function comparePrice(a: VendorByDistance, b: VendorByDistance, direction: 'asc' | 'desc'): number {
+  const priceA = getLowestPrice(a);
+  const priceB = getLowestPrice(b);
+  if (priceA === null && priceB === null) return 0;
+  if (priceA === null) return 1;
+  if (priceB === null) return -1;
+  return direction === 'asc' ? priceA - priceB : priceB - priceA;
+}
 
 function getVendorPriority(vendor: VendorByDistance): number {
   if (vendor.is_premium || vendor.verified_at) return 0;

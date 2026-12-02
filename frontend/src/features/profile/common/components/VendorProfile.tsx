@@ -38,6 +38,7 @@ import { getInquiryState } from '../utils/getInquiryState';
 import ManageProfilePrompt from '@/features/vendorClaim/components/ManageProfilePrompt';
 import { maskEmail } from '@/utils/maskEmail';
 import { isClaimProfileEnabled } from '@/lib/env/env';
+import { getLowestPrice } from '@/lib/vendor/getLowestPrice';
 
 const DEFAULT_PRICE = "Contact for Pricing";
 
@@ -226,18 +227,9 @@ export default function VendorDetails({ vendor, vendorDescription, children, sho
 
   const resolvedLocation = getDisplayNameWithoutType(vendor.city, vendor.state, vendor.country);
 
-  const prices = [
-    vendor.bridal_hair_makeup_price,
-    vendor.bridal_hair_price,
-    vendor.bridal_makeup_price,
-    vendor.bridesmaid_hair_makeup_price,
-    vendor.bridesmaid_hair_price,
-    vendor.bridesmaid_makeup_price
-  ].filter((price): price is number => price !== null && price !== undefined && price > 0);
-
-  const hasPricing = prices.length > 0;
-
-  const resolvedLowestPrice = hasPricing ? Math.min(...prices) : 0;
+  const lowestPrice = getLowestPrice(vendor);
+  const hasPricing = lowestPrice !== null;
+  const resolvedLowestPrice = lowestPrice ?? 0;
 
   /* Claim/Edit Profile CTA. The owner goes straight to their edit page;
      claimed listings send other viewers to login; unclaimed listings with an

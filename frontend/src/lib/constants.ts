@@ -4,6 +4,7 @@ export const LOCATION_PARAM = 'region';
 export const TRAVEL_PARAM = 'travelsWorldwide';
 export const SKILL_PARAM = 'skill';
 export const SERVICE_PARAM = 'service';
+export const SORT_PARAM = 'sort';
 
 // location search params
 export const CITIES_ONLY_PARAM = 'citiesOnly';
