@@ -240,7 +240,7 @@ export const Navbar = ({ isVendorNavbar }: { isVendorNavbar: boolean }) => {
                 aria-haspopup="true"
                 onClick={handleOpenNavMenu}
                 color="inherit"
-                sx={{ p: 1, minWidth: 44, minHeight: 44 }}
+                sx={{ p: 1, ml: -1, minWidth: 44, minHeight: 44 }}
               >
                 <MenuIcon />
               </IconButton>
@@ -319,7 +319,8 @@ export const Navbar = ({ isVendorNavbar }: { isVendorNavbar: boolean }) => {
                 )}
                 {!isAuthOrRoleLoading && (
                   <Box sx={{ width: '100%' }}>
-                    <Divider />
+                    {/* Only separate auth items when there are nav items above them */}
+                    {(!isVendorNavbar || vendorPages.length > 0) && <Divider />}
                     {!isLoggedIn ? (
                       <MenuItem onClick={(e) => handleMenuLinkClick(e, isVendorNavbar ? '/partner/login' : '/login')}>
                         <Typography sx={{ textDecoration: 'none', color: 'inherit' }}>
