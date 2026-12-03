@@ -43,15 +43,8 @@ async function clickFavoriteAndPersist(page: Page, button: Locator): Promise<voi
 test.use({ storageState: ({ userWorkerStorageState }, use) => use(userWorkerStorageState) });
 
 test.describe.serial('Favorites — authenticated', { tag: '@mobile' }, () => {
-  test.beforeAll(async ({ browser, userWorkerStorageState }) => {
-    const context = await browser.newContext({
-      storageState: userWorkerStorageState,
-      baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
-    });
-    const page = await context.newPage();
-    await page.goto('/');
-    await refreshVendors(page);
-    await context.close(); // closes the page too
+  test.beforeAll(async ({ playwright }, workerInfo) => {
+    await refreshVendors(playwright, workerInfo.project.use.baseURL);
   });
 
   test.beforeEach(async ({ page }) => {

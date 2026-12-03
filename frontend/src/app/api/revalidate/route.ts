@@ -10,16 +10,26 @@ export async function POST(request: NextRequest) {
     return apiError('Unauthorized', 401);
   }
 
-  const body = await request.json();
-  const { slug } = body;
+  let slug: unknown;
+  try {
+    ({ slug } = await request.json());
+  } catch {
+    return apiError('Invalid JSON body', 400);
+  }
 
-  if (slug) {
-    // Revalidate a specific vendor
-    invalidateVendor(slug);
-    return apiSuccess({ revalidated: true, slug });
-  } else {
-    // Revalidate all vendors
-    invalidateVendors();
+  if (slug !== undefined && (typeof slug !== 'string' || slug.trim() === '')) {
+    return apiError('slug must be a non-empty string', 400);
+  }
+
+  try {
+    if (slug) {
+      await invalidateVendor(slug);
+      return apiSuccess({ revalidated: true, slug });
+    }
+    await invalidateVendors();
     return apiSuccess({ revalidated: true, scope: 'all-vendors' });
+  } catch (error) {
+    console.error('Vendor revalidation failed:', error);
+    return apiError('Revalidation failed', 500);
   }
 }

@@ -13,11 +13,15 @@ import { refreshVendors } from '../fixtures/devToolHelpers';
 const GLAMOUR_SLUG = 'test-glamour-studio';
 
 test.describe('Favorites — guest', { tag: '@mobile' }, () => {
-  test.beforeAll(async ({ browser }) => {
-    const page = await browser.newPage();
-    await page.goto('/');
-    await refreshVendors(page);
-    await page.close();
+  test.beforeAll(async ({ playwright }, workerInfo) => {
+    const request = await playwright.request.newContext({
+      baseURL: workerInfo.project.use.baseURL,
+    });
+    try {
+      await refreshVendors(playwright, workerInfo.project.use.baseURL);
+    } finally {
+      await request.dispose();
+    }
   });
 
   test.beforeEach(async ({ page }) => {
