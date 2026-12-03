@@ -288,14 +288,14 @@ export async function signUpAndClaimVendor(email: string, accessToken: string, p
     };
   }
 
-  let revalidateFailed = false;
+  let invalidateFailed = false;
   try {
     await invalidateVendor(vendor.slug);
   } catch (e) {
-    revalidateFailed = true;
-    console.error(`signUpAndClaimVendor: revalidateVendor failed for "${vendor.slug}":`, e);
+    invalidateFailed = true;
+    console.error(`signUpAndClaimVendor: invalidateVendor failed for "${vendor.slug}":`, e);
   }
-  await record(revalidateFailed ? "revalidate_failed" : "claimed", vendor.slug);
+  await record(invalidateFailed ? "invalidate_failed" : "claimed", vendor.slug);
 
   return {
     success: true,

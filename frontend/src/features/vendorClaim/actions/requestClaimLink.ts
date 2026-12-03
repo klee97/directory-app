@@ -272,14 +272,14 @@ export async function requestClaimLink({
   // claim CTA's isClaimed/emailHint), so bust it or the freshly minted token
   // won't be reflected there for up to 24h. This runs after the email on
   // purpose, and a failure here must not turn a delivered link into an error.
-  let revalidateFailed = false;
+  let invalidateFailed = false;
   try {
     await invalidateVendor(slug);
   } catch (e) {
-    revalidateFailed = true;
+    invalidateFailed = true;
     console.error(`requestClaimLink: invalidateVendor failed for "${slug}":`, e);
   }
 
-  await recordClaimLinkOutcome(revalidateFailed ? "revalidate_failed" : "sent_claim_email", slug);
+  await recordClaimLinkOutcome(invalidateFailed ? "invalidate_failed" : "sent_claim_email", slug);
   return genericSuccess;
 }

@@ -231,7 +231,11 @@ export const updateVendor = async (
     }
   }
 
-  await invalidateVendor(updatedVendor.slug);
+  try {
+    await invalidateVendor(updatedVendor.slug);
+  } catch (invalidateError) {
+    console.error(`[${operationId}] Cache invalidation failed (non-critical):`, invalidateError);
+  }
   return { success: true, data: updatedVendor };
 };
 
