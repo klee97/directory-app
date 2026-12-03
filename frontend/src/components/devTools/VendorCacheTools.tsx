@@ -32,7 +32,7 @@ export default function VendorCacheTools() {
             label="Refresh Vendor"
             color="info"
             disabled={!slug.trim()}
-            action={() => revalidateVendor(slug)}
+            onRevalidate={() => revalidateVendor(slug)}
           />
         </Box>
       </Box>
@@ -47,7 +47,7 @@ export default function VendorCacheTools() {
           <RevalidateButton
             label="Refresh All Vendors"
             color="info"
-            action={revalidateVendors}
+            onRevalidate={revalidateVendors}
           />
         </Box>
       </Box>

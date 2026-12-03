@@ -61,7 +61,7 @@ export function ArticleTable({ posts }: ArticleTableProps) {
       <RevalidateButton
         label="Refresh Blog"
         color="info"
-        action={revalidateBlog}
+        onRevalidate={revalidateBlog}
       />
     </Box>
   ) : undefined;

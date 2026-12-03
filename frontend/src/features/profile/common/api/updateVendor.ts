@@ -5,7 +5,7 @@ import { VendorMediaForm } from "@/types/vendorMedia";
 import { prepareVendorData, VendorDataInput } from "@/features/profile/admin/util/vendorHelper";
 import { updateHubSpotContact } from "@/lib/hubspot/hubspot";
 import { isTestVendor, shouldIncludeTestVendors } from "@/lib/env/env";
-import { revalidateVendor } from "@/lib/actions/revalidate";
+import { invalidateVendor } from "@/lib/cache/invalidate";
 import { deriveMediaMutations } from "@/lib/images/vendorMediaHelper";
 import { applyVendorMediaMutation } from "@/lib/images/applyVendorMediaMutation";
 import { deleteImageServer } from "./deleteImageServer";
@@ -231,7 +231,7 @@ export const updateVendor = async (
     }
   }
 
-  revalidateVendor(updatedVendor.slug);
+  await invalidateVendor(updatedVendor.slug);
   return { success: true, data: updatedVendor };
 };
 

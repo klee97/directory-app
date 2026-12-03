@@ -31,7 +31,7 @@ const RevalidateCachesPanel = () => {
           <RevalidateButton
             label="Refresh Blog"
             color="info"
-            action={revalidateBlog}
+            onRevalidate={revalidateBlog}
           />
         </Box>
       </Box>

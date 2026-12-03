@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Button, { ButtonProps } from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -11,22 +11,24 @@ type Status = 'ready' | 'refreshing' | 'refreshed' | 'error';
 
 interface Props extends Omit<ButtonProps, 'onClick'> {
   label: string;
-  action: () => Promise<void>;
+  onRevalidate: () => Promise<void>;
 }
 
-export default function RevalidateButton({ label, action, ...rest }: Props) {
+export default function RevalidateButton({ label, onRevalidate, ...rest }: Props) {
   const [status, setStatus] = useState<Status>('ready');
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const handleClick = async () => {
+    clearTimeout(resetTimer.current);
     setStatus('refreshing');
     try {
-      await action();
+      await onRevalidate();
       setStatus('refreshed');
     } catch (e) {
       console.error('Revalidation failed:', e);
       setStatus('error');
     }
-    setTimeout(() => setStatus('ready'), 2000);
+    resetTimer.current = setTimeout(() => setStatus('ready'), 2000);
   };
 
   const content = {
@@ -41,8 +43,8 @@ export default function RevalidateButton({ label, action, ...rest }: Props) {
       variant="outlined"
       size="small"
       onClick={handleClick}
-      disabled={status === 'refreshing' || rest.disabled}
       {...rest}
+      disabled={status === 'refreshing' || rest.disabled}
       {...content}
     />
   );

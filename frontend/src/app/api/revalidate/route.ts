@@ -1,5 +1,5 @@
-import { revalidateVendor, revalidateVendors } from '@/lib/actions/revalidate';
 import { apiError, apiSuccess } from '@/lib/api/respond';
+import { invalidateVendor, invalidateVendors } from '@/lib/cache/invalidate';
 import { NextRequest } from 'next/server';
 
 const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET;
@@ -15,11 +15,11 @@ export async function POST(request: NextRequest) {
 
   if (slug) {
     // Revalidate a specific vendor
-    revalidateVendor(slug);
+    invalidateVendor(slug);
     return apiSuccess({ revalidated: true, slug });
   } else {
     // Revalidate all vendors
-    revalidateVendors();
+    invalidateVendors();
     return apiSuccess({ revalidated: true, scope: 'all-vendors' });
   }
 }
