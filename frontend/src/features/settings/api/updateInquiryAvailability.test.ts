@@ -43,10 +43,11 @@ describe("updateInquiryAvailability: database update", () => {
 
     await updateInquiryAvailability("HMUA-1", false, "acme");
 
-    const [payload] = chain.update.mock.calls[0];
-    expect(new Date(payload.inquiries_opted_out_at).toISOString()).toBe(
-      payload.inquiries_opted_out_at
-    );
+    expect(chain.update).toHaveBeenCalledWith({
+      inquiries_opted_out_at: expect.stringMatching(
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
+      ),
+    });
   });
 });
 
