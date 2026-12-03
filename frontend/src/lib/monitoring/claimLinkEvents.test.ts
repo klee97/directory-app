@@ -32,7 +32,7 @@ const EXPECTED = {
   already_claimed: { severity: "warning", alert: true },
   no_email: { severity: "warning", alert: true },
   invalid_token: { severity: "warning", alert: true },
-  revalidate_failed: { severity: "warning", alert: true },
+  invalidate_failed: { severity: "warning", alert: true },
   email_exists: { severity: "warning", alert: true },
   email_mismatch: { severity: "warning", alert: true },
 
@@ -172,7 +172,7 @@ describe("recordClaimLinkOutcome", () => {
 
     it("uses the severity emoji", async () => {
       await recordClaimLinkOutcome("claimed", "acme", "claim"); // success
-      await recordClaimLinkOutcome("revalidate_failed", "acme"); // warning
+      await recordClaimLinkOutcome("invalidate_failed", "acme"); // warning
       await recordClaimLinkOutcome("email_failed", "acme"); // error
       await flushAfter();
 

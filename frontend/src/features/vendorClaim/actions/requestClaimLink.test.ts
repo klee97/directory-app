@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
   verifyRecaptchaTokenMock,
-  revalidateVendorMock,
+  invalidateVendorMock,
   sendClaimLinkEmailMock,
   maybeSingleMock,
   updateSelectMock,
@@ -33,7 +33,7 @@ const {
   );
   return {
     verifyRecaptchaTokenMock: vi.fn(),
-    revalidateVendorMock: vi.fn(),
+    invalidateVendorMock: vi.fn(),
     sendClaimLinkEmailMock: vi.fn(),
     maybeSingleMock,
     updateSelectMock,
@@ -53,8 +53,8 @@ vi.mock('@/lib/security/recaptchaVerification', () => ({
   verifyRecaptchaToken: verifyRecaptchaTokenMock,
 }));
 
-vi.mock('@/lib/actions/revalidate', () => ({
-  revalidateVendor: revalidateVendorMock,
+vi.mock('@/lib/cache/invalidate', () => ({
+  invalidateVendor: invalidateVendorMock,
 }));
 
 vi.mock('@/lib/resend/resend', () => ({
@@ -181,7 +181,7 @@ describe('requestClaimLink', () => {
   it('busts the cached vendor so the new token is reflected on the profile page', async () => {
     await requestClaimLink({ slug: SLUG, recaptchaToken: 'test-bypass' });
 
-    expect(revalidateVendorMock).toHaveBeenCalledWith(SLUG);
+    expect(invalidateVendorMock).toHaveBeenCalledWith(SLUG);
   });
 
   it('does not reveal that no vendor exists for the slug', async () => {
@@ -220,20 +220,20 @@ describe('requestClaimLink', () => {
     expectSilentSuccess(await requestClaimLink({ slug: SLUG, recaptchaToken: 'test-bypass' }));
   });
 
-  it('still reports success when revalidation throws, since the link already went out', async () => {
-    revalidateVendorMock.mockRejectedValueOnce(new Error('boom'));
+  it('still reports success when invalidation throws, since the link already went out', async () => {
+    invalidateVendorMock.mockRejectedValueOnce(new Error('boom'));
 
     const result = await requestClaimLink({ slug: SLUG, recaptchaToken: 'test-bypass' });
 
     expect(result).toEqual({ success: true });
-    expect(recordOutcomeMock).toHaveBeenCalledWith('revalidate_failed', SLUG);
+    expect(recordOutcomeMock).toHaveBeenCalledWith('invalidate_failed', SLUG);
   });
 
   it('sends the email before revalidating', async () => {
     await requestClaimLink({ slug: SLUG, recaptchaToken: 'test-bypass' });
 
     expect(sendClaimLinkEmailMock.mock.invocationCallOrder[0]).toBeLessThan(
-      revalidateVendorMock.mock.invocationCallOrder[0]
+      invalidateVendorMock.mock.invocationCallOrder[0]
     );
   });
 
@@ -342,7 +342,7 @@ describe('requestClaimLink', () => {
 
       expect(updateMock).not.toHaveBeenCalled();
       expect(sendClaimLinkEmailMock).not.toHaveBeenCalled();
-      expect(revalidateVendorMock).not.toHaveBeenCalled();
+      expect(invalidateVendorMock).not.toHaveBeenCalled();
     });
 
     it('sends again once the cooldown has elapsed', async () => {
@@ -489,10 +489,10 @@ describe('requestClaimLink', () => {
       expect(recordOutcomeMock).toHaveBeenCalledWith('email_failed', SLUG);
     });
 
-    it('does not revalidate the cached vendor', async () => {
+    it('does not invalidate the cached vendor', async () => {
       await requestClaimLink({ slug: SLUG, recaptchaToken: 'test-bypass' });
 
-      expect(revalidateVendorMock).not.toHaveBeenCalled();
+      expect(invalidateVendorMock).not.toHaveBeenCalled();
     });
 
     it('flags email_failed when the restore matches no row', async () => {

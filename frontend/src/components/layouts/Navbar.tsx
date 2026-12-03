@@ -22,8 +22,7 @@ import Alert from '@mui/material/Alert';
 import { AlertColor } from '@mui/material/Alert';
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import { isDevelopment, isDevOrPreview } from '@/lib/env/env';
-import DevTools from './DevTools';
+import { isDevOrPreview } from '@/lib/env/env';
 import { useAuth } from '@/contexts/AuthContext';
 import { isVendorRole } from '@/lib/auth/userRole';
 import NavigationMenu from '@/components/layouts/NavigationMenu';
@@ -335,15 +334,6 @@ export const Navbar = ({ isVendorNavbar }: { isVendorNavbar: boolean }) => {
                     )}
                   </Box>
                 )}
-                {/* Dev tools — small screen only, hidden on desktop where they render inline */}
-                {isDevelopment() && (
-                  <Box sx={{ display: { xs: 'block', lg: 'none' }, width: '100%' }}>
-                    <Divider />
-                    <MenuItem disableRipple>
-                      <DevTools />
-                    </MenuItem>
-                  </Box>
-                )}
                 {isDevOrPreview() && (
                   <Box sx={{ display: { xs: 'block', lg: 'none' }, width: '100%' }}>
                     <Divider />
@@ -468,11 +458,6 @@ export const Navbar = ({ isVendorNavbar }: { isVendorNavbar: boolean }) => {
                 Desktop: nav buttons already have flexGrow: 1 above and fill this role instead. */}
             <Box sx={{ display: { xs: 'flex', lg: 'none' }, flexGrow: 1 }} />
 
-            {isDevelopment() && (
-              <Box sx={{ display: { xs: 'none', lg: 'flex' } }}>
-                <DevTools />
-              </Box>
-            )}
             {isDevOrPreview() && (
               <Box sx={{ display: { xs: 'none', lg: 'flex' } }}>
                 <ThemeSelector />

@@ -1,4 +1,4 @@
-import EnvDebugPanel from '@/components/env/EnvDebugPanel';
+import EnvDebugPanel from '@/components/devTools/EnvDebugPanel';
 import { requireAdminForPage } from '@/lib/auth/requireAdminForPage';
 
 

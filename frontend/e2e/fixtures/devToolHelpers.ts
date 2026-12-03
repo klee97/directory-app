@@ -1,22 +1,23 @@
-import { expect, Page } from "@playwright/test";
-import { MUI_MD_BREAKPOINT } from "../constants";
+import { expect, type PlaywrightWorkerArgs } from '@playwright/test';
 
-/**
- * Clicks the DevTools "Refresh Vendors" button to revalidate Next.js cache after a
- * db change
- */
-export async function refreshVendors(page: Page) {
-  const isSmallScreen = (page.viewportSize()?.width ?? 0) < MUI_MD_BREAKPOINT;
+type PlaywrightFixture = PlaywrightWorkerArgs['playwright'];
 
-  if (isSmallScreen) {
-    await page.getByRole('button', { name: 'open navigation menu' }).click();
-  }
+export async function refreshVendors(
+  playwright: PlaywrightFixture,
+  baseURL: string | undefined,
+  slug?: string,
+) {
+  const secret = process.env.REVALIDATE_SECRET;
+  if (!secret) throw new Error('REVALIDATE_SECRET must be set for e2e runs');
 
-  await expect(page.getByRole('button', { name: 'Refresh Vendors' })).toBeVisible();
-  await page.getByRole('button', { name: 'Refresh Vendors' }).click();
-  await expect(page.getByRole('button', { name: 'Refreshed!' })).toBeVisible({ timeout: 10_000 });
-
-  if (isSmallScreen) {
-    await page.keyboard.press('Escape');
+  const request = await playwright.request.newContext({ baseURL });
+  try {
+    const res = await request.post('/api/revalidate', {
+      headers: { Authorization: `Bearer ${secret}` },
+      data: slug ? { slug } : {},
+    });
+    expect(res.ok(), `revalidate failed: ${res.status()}`).toBe(true);
+  } finally {
+    await request.dispose();
   }
 }
