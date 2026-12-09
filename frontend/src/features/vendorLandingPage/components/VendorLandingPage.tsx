@@ -265,7 +265,7 @@ const VendorLandingPage = ({ makeupImage }: VendorLandingPageProps) => {
           variant="h2"
           component="h2"
           align="center"
-          id="how-it-works"
+          id="testimonials"
           sx={{ mb: 6, fontSize: { xs: '2rem', md: '2.5rem' } }}
         >
           What Our Vendors Say
@@ -316,7 +316,7 @@ const VendorLandingPage = ({ makeupImage }: VendorLandingPageProps) => {
           component="h2"
           align="center"
           id="how-it-works"
-          sx={{ mb: 6, fontSize: { xs: '2rem', md: '2.5rem' } }}
+          sx={{ mb: 6, scrollMarginTop: { xs: 72, sm: 80 }, fontSize: { xs: '2rem', md: '2.5rem' } }}
         >
           How It Works
         </Typography>
