@@ -11,7 +11,6 @@ const mocks = vi.hoisted(() => ({
   updatePassword: vi.fn(),
   updateEmail: vi.fn(),
   updateInquiryAvailability: vi.fn(),
-  revalidateVendor: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => mocks.router }));
@@ -34,7 +33,6 @@ vi.mock('@/features/settings/api/updateEmail', () => ({ updateEmail: mocks.updat
 vi.mock('@/features/settings/api/updateInquiryAvailability', () => ({
   updateInquiryAvailability: mocks.updateInquiryAvailability,
 }));
-vi.mock('@/lib/actions/revalidate', () => ({ revalidateVendor: mocks.revalidateVendor }));
 
 // The dialog has its own tests; here we only care how VendorSettings wires it up.
 vi.mock('./ChangePasswordDialog', () => ({
@@ -86,7 +84,6 @@ beforeEach(() => {
   mocks.updateInquiryAvailability.mockResolvedValue({ error: null });
   mocks.updateEmail.mockResolvedValue({ error: null });
   mocks.updatePassword.mockResolvedValue({ error: null });
-  mocks.revalidateVendor.mockResolvedValue(undefined);
 });
 
 describe('VendorSettings: rendering and auth redirect', () => {
@@ -133,12 +130,11 @@ describe('VendorSettings: bridal inquiries toggle', () => {
     expect(getSwitch()).not.toBeChecked();
   });
 
-  it('disables inquiries, revalidates the vendor page, and notifies', async () => {
+  it('disables inquiries, and notifies', async () => {
     const { user, getSwitch } = setup();
     await user.click(getSwitch());
 
-    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', false));
-    expect(mocks.revalidateVendor).toHaveBeenCalledWith('acme');
+    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', false, 'acme'));
     expect(mocks.addNotification).toHaveBeenCalledWith('Bridal inquiries disabled');
     expect(getSwitch()).not.toBeChecked();
   });
@@ -147,17 +143,9 @@ describe('VendorSettings: bridal inquiries toggle', () => {
     const { user, getSwitch } = setup({ inquiriesOptedOutAt: '2026-01-01T00:00:00Z' });
     await user.click(getSwitch());
 
-    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', true));
+    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', true, 'acme'));
     expect(mocks.addNotification).toHaveBeenCalledWith('Bridal inquiries enabled');
     expect(getSwitch()).toBeChecked();
-  });
-
-  it('skips revalidation when there is no slug', async () => {
-    const { user, getSwitch } = setup({ vendorSlug: undefined });
-    await user.click(getSwitch());
-
-    await waitFor(() => expect(mocks.addNotification).toHaveBeenCalledWith('Bridal inquiries disabled'));
-    expect(mocks.revalidateVendor).not.toHaveBeenCalled();
   });
 
   it('reverts the switch and shows the error when the update fails', async () => {
@@ -167,7 +155,6 @@ describe('VendorSettings: bridal inquiries toggle', () => {
 
     await waitFor(() => expect(mocks.addNotification).toHaveBeenCalledWith('nope', 'error'));
     expect(getSwitch()).toBeChecked();
-    expect(mocks.revalidateVendor).not.toHaveBeenCalled();
   });
 
   it('is disabled while the update is in flight', async () => {

@@ -1,20 +1,25 @@
 'use server';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { requireAdmin } from '@/lib/auth/requireAdmin';
+import { invalidateVendor, invalidateVendors, invalidateBlog } from '@/lib/cache/invalidate';
+import { isDevOrPreview } from '../env/env';
 
 export async function revalidateVendor(slug: string) {
-  revalidateTag(`vendor-${slug}`, { expire: 0 });
-  revalidateTag('all-vendors', { expire: 0 });
-  revalidatePath(`/vendors/${slug}`);
+  if (!slug) {
+    throw new Error('Vendor slug is required for revalidation');
+  }
+  await requireAdmin();
+  await invalidateVendor(slug);
 }
 
 export async function revalidateVendors() {
-  revalidateTag('all-vendors', { expire: 0 });
+  await requireAdmin();
+  await invalidateVendors();
 }
 
 export async function revalidateBlog() {
-  revalidateTag('all-posts', { expire: 0 })
-  revalidatePath('/')             // refreshes the blog carousel on the landing page
-  revalidatePath('/blog')         // refreshes the article table
-  revalidatePath('/blog/[slug]', 'page')  // refreshes all post pages
+  if (!isDevOrPreview()) {
+    await requireAdmin();
+  }
+  await invalidateBlog();
 }

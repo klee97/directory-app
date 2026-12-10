@@ -41,6 +41,11 @@ export default async function Admin() {
               Update Existing Vendor
             </Typography>
           </Button>
+          <Button color="primary" href="/admin/revalidate" variant="text">
+            <Typography variant="body1">
+              Revalidate Caches
+            </Typography>
+          </Button>
           <Button color="primary" href="/admin/debug" variant="text">
             <Typography variant="body1">
               Debug Environment

@@ -43,24 +43,15 @@ function visibleFilterLabel(page: Page, hasText: string | RegExp) {
   return page.locator('label').filter({ hasText }).locator('visible=true');
 }
 
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await page.goto('/');
-  await refreshVendors(page);
-  await page.close();
+// After `supabase db reset` the Next.js unstable_cache is stale. Revalidate it
+// so the seeded test vendors are visible. Top-level, so it covers every
+// describe block in this file.
+test.beforeAll(async ({ playwright }, workerInfo) => {
+  await refreshVendors(playwright, workerInfo.project.use.baseURL);
 });
 
-test.describe('Vendor directory — guest', { tag: '@mobile' }, () => {
-  test.beforeAll(async ({ browser }) => {
-    // After supabase db reset the Next.js unstable_cache is stale.
-    // Click the DevTools "Refresh Vendors" button (dev-only) to revalidate it
-    // so the test vendors from seed.sql are visible when the tests run.
-    const page = await browser.newPage();
-    await page.goto('/');
-    await refreshVendors(page);
-    await page.close();
-  });
 
+test.describe('Vendor directory — guest', { tag: '@mobile' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/vendors');
     // Wait until the result-count line renders, confirming vendors are loaded
