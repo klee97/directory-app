@@ -10,12 +10,17 @@ export async function POST(request: NextRequest) {
     return apiError('Unauthorized', 401);
   }
 
-  let slug: unknown;
+  let body: unknown;
   try {
-    ({ slug } = await request.json());
+    body = await request.json();
   } catch {
     return apiError('Invalid JSON body', 400);
   }
+
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return apiError('Request body must be a JSON object', 400);
+  }
+  const slug = 'slug' in body ? body.slug : undefined;
 
   if (slug !== undefined && (typeof slug !== 'string' || slug.trim() === '')) {
     return apiError('slug must be a non-empty string', 400);

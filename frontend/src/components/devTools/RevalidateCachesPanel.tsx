@@ -22,7 +22,7 @@ const RevalidateCachesPanel = () => {
         Revalidate Vendor and Blog Caches
       </Typography>
       <Typography variant="body1" gutterBottom>
-        This panel allows you to revalidate the caches for vendors and blog posts. These work per-environment, so if you are in production, it will revalidate the production caches, and if you are in staging, it will revalidate the staging caches.
+        This panel allows you to revalidate the caches for vendors and blog posts. These work per-environment, so if you are in production, it will revalidate the production caches, and if you are in preview, it will revalidate the preview caches.
       </Typography>
       <VendorCacheTools />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 4 }}>

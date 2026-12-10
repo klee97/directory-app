@@ -5,6 +5,9 @@ import { invalidateVendor, invalidateVendors, invalidateBlog } from '@/lib/cache
 import { isDevOrPreview } from '../env/env';
 
 export async function revalidateVendor(slug: string) {
+  if (!slug) {
+    throw new Error('Vendor slug is required for revalidation');
+  }
   await requireAdmin();
   await invalidateVendor(slug);
 }
