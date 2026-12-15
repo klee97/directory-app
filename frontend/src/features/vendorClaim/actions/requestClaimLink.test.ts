@@ -53,7 +53,7 @@ vi.mock('@/lib/security/recaptchaVerification', () => ({
   verifyRecaptchaToken: verifyRecaptchaTokenMock,
 }));
 
-vi.mock('@/lib/actions/revalidate', () => ({
+vi.mock('@/lib/cache/revalidate', () => ({
   revalidateVendor: revalidateVendorMock,
 }));
 

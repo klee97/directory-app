@@ -2,7 +2,7 @@
 
 import { supabaseAdminClient } from '@/lib/supabase/clients/adminClient';
 import { UserRole } from '@/lib/auth/userRole';
-import { revalidateVendor } from '@/lib/actions/revalidate';
+import { revalidateVendor } from '@/lib/cache/revalidate';
 import { isClaimProfileEnabled } from '@/lib/env/env';
 import { type ClaimLinkOutcome, recordClaimLinkOutcome } from '@/lib/monitoring/claimLinkEvents';
 import { normalizeEmail } from '@/lib/profile/normalizeEmail';

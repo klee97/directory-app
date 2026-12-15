@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase/clients/adminClient", () => ({
     auth: { admin: { createUser: mocks.createUser, deleteUser: mocks.deleteUser } },
   },
 }));
-vi.mock("@/lib/actions/revalidate", () => ({ revalidateVendor: mocks.revalidateVendor }));
+vi.mock("@/lib/cache/revalidate", () => ({ revalidateVendor: mocks.revalidateVendor }));
 vi.mock("@/lib/monitoring/claimLinkEvents", () => ({ recordClaimLinkOutcome: mocks.record }));
 vi.mock("@/lib/env/env", () => ({ isClaimProfileEnabled: mocks.isClaimProfileEnabled }));
 

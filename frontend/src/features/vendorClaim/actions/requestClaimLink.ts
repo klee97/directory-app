@@ -8,7 +8,7 @@ import {
   getClaimLinkCooldownSeconds,
 } from "@/lib/env/env";
 import { EMAIL_PARAM, SLUG_PARAM, TOKEN_PARAM } from "@/lib/constants";
-import { revalidateVendor } from "@/lib/actions/revalidate";
+import { revalidateVendor } from "@/lib/cache/revalidate";
 import { sendClaimLinkEmail } from "@/lib/resend/resend";
 import { recordClaimLinkOutcome } from "@/lib/monitoring/claimLinkEvents";
 
