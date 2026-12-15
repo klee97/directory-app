@@ -1,4 +1,4 @@
-import { revalidateBlog } from '@/lib/actions/revalidate';
+import { revalidateBlog } from '@/lib/cache/revalidate';
 import { apiError, apiSuccess } from '@/lib/api/respond';
 import { NextRequest } from 'next/server';
 

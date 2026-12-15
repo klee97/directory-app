@@ -1,4 +1,4 @@
-import { revalidateVendor, revalidateVendors } from '@/lib/actions/revalidate';
+import { revalidateVendor, revalidateVendors } from '@/lib/cache/revalidate';
 import { apiError, apiSuccess } from '@/lib/api/respond';
 import { NextRequest } from 'next/server';
 

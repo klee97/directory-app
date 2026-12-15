@@ -32,21 +32,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { updatePassword } from "@/features/settings/api/updatePassword";
 import { updateEmail } from "@/features/settings/api/updateEmail";
 import { updateInquiryAvailability } from "@/features/settings/api/updateInquiryAvailability";
-import { revalidateVendor } from "@/lib/actions/revalidate";
 import ChangePasswordDialog from "./ChangePasswordDialog";
 import { isValidEmail, normalizeEmail } from "@/lib/profile/normalizeEmail";
 
 type VendorSettingsProps = {
   userEmail: string;
   vendorId: string;
-  vendorSlug?: string;
   inquiriesOptedOutAt?: string | null;
 };
 
 export const VendorSettings = ({
   userEmail,
   vendorId,
-  vendorSlug,
   inquiriesOptedOutAt,
 }: VendorSettingsProps) => {
   const { addNotification } = useNotification();
@@ -124,9 +121,6 @@ export const VendorSettings = ({
       setInquiryEnabled(!newValue);
       addNotification(result.error || 'Failed to update inquiry settings', 'error');
     } else {
-      if (vendorSlug) {
-        await revalidateVendor(vendorSlug);
-      }
       addNotification(newValue ? 'Bridal inquiries enabled' : 'Bridal inquiries disabled');
     }
     setIsUpdatingInquiry(false);
