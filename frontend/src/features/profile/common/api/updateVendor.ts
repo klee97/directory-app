@@ -10,6 +10,7 @@ import { deriveMediaMutations } from "@/lib/images/vendorMediaHelper";
 import { applyVendorMediaMutation } from "@/lib/images/applyVendorMediaMutation";
 import { deleteImageServer } from "./deleteImageServer";
 import { CurrentUser, getCurrentUser } from "@/lib/auth/getUser";
+import { requireVendorEditor, vendorEditorErrorMessage } from "@/lib/auth/requireVendorEditor";
 import { isValidEmail, normalizeEmail } from "@/lib/profile/normalizeEmail";
 
 interface VendorLookup {
@@ -92,6 +93,15 @@ export const updateVendor = async (
   }
 
   const vendorId = existingVendorData.id;
+
+  // This is a public endpoint: being signed in is not enough. Only the
+  // vendor's own account (or an admin) may change it.
+  try {
+    await requireVendorEditor(vendorId);
+  } catch (err) {
+    console.error(`[${operationId}] Not allowed to update vendor ${vendorId}`);
+    return { success: false, error: vendorEditorErrorMessage(err) };
+  }
 
   // Validate test vendor modification
   if (isTestVendor(vendorId)) {

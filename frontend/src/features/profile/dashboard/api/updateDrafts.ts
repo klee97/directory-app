@@ -5,19 +5,25 @@ import { VendorFormData } from '@/types/vendorFormData';
 import { formDataToDraft } from '@/lib/profile/formToDraftTranslator';
 import { updateVendor } from '@/features/profile/common/api/updateVendor';
 import { draftToVendorInput } from '@/lib/profile/draftToVendorInputTranslator';
+import { getCurrentUser } from '@/lib/auth/getUser';
+import { requireVendorEditor } from '@/lib/auth/requireVendorEditor';
 
 
+/**
+ * These are public endpoints, so the user id comes from the session, never
+ * from the caller, and the caller must own the vendor (or be an admin).
+ */
 export async function loadUnpublishedDraft(
-  vendorId: string,
-  userId: string
+  vendorId: string
 ): Promise<VendorDraft | null> {
+  const { user } = await requireVendorEditor(vendorId);
   const supabaseServerClient = await createServerClient();
   // Just check if unpublished draft exists
   const { data: draft } = await supabaseServerClient
     .from('vendor_drafts')
     .select('*')
     .eq('vendor_id', vendorId)
-    .eq('user_id', userId)
+    .eq('user_id', user.userId)
     .eq('is_published', false) // Only load unpublished
     .single();
 
@@ -27,14 +33,13 @@ export async function loadUnpublishedDraft(
 export async function createOrUpdateDraft(
   formData: VendorFormData,
   vendorId: string,
-  userId: string,
   existingDraftId: string | null
 ): Promise<VendorDraft> {
+  const { user } = await requireVendorEditor(vendorId);
   const supabaseServerClient = await createServerClient();
 
   // Convert formData to draft
-  const draftData = formDataToDraft(formData, vendorId, userId, existingDraftId);
-  console.debug("vendorId:", vendorId, "userId:", userId, "existingDraftId:", existingDraftId);
+  const draftData = formDataToDraft(formData, vendorId, user.userId, existingDraftId);
   const { data, error } = await supabaseServerClient
     .from('vendor_drafts')
     .upsert(draftData, {
@@ -53,14 +58,21 @@ export async function createOrUpdateDraft(
 export async function publishDraft(
   draftId: string
 ): Promise<{ success: boolean; error?: string }> {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return { success: false, error: 'You must be logged in to perform this action' };
+  }
+
   const supabaseServerClient = await createServerClient();
 
   try {
-    // Load draft
+    // Load draft — only the caller's own. updateVendor below then checks the
+    // caller may still edit the draft's vendor.
     const { data: draft, error: loadError } = await supabaseServerClient
       .from('vendor_drafts')
       .select('*')
       .eq('id', draftId)
+      .eq('user_id', currentUser.userId)
       .single();
 
     if (loadError || !draft) {
@@ -114,47 +126,5 @@ export async function publishDraft(
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error'
     };
-  }
-}
-
-/**
- * Discard draft changes (revert to published version)
- */
-export async function discardDraft(draftId: string): Promise<boolean> {
-  const supabaseServerClient = await createServerClient();
-
-  try {
-    const { data: draft } = await supabaseServerClient
-      .from('vendor_drafts')
-      .select('vendor_id')
-      .eq('id', draftId)
-      .single();
-
-    if (!draft) return false;
-
-    // Reload from vendor table
-    const { data: vendor } = await supabaseServerClient
-      .from('vendors')
-      .select('*')
-      .eq('id', draft.vendor_id)
-      .single();
-
-    if (!vendor) return false;
-
-    // Reset draft to match vendor
-    await supabaseServerClient
-      .from('vendor_drafts')
-      .update({
-        business_name: vendor.business_name,
-        website: vendor.website,
-        // ... all other fields
-        is_published: true,
-      })
-      .eq('id', draftId);
-
-    return true;
-  } catch (error) {
-    console.error('Error discarding draft:', error);
-    return false;
   }
 }

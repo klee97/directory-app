@@ -38,14 +38,12 @@ import { isValidEmail, normalizeEmail } from "@/lib/profile/normalizeEmail";
 type VendorSettingsProps = {
   userEmail: string;
   vendorId: string;
-  vendorSlug?: string;
   inquiriesOptedOutAt?: string | null;
 };
 
 export const VendorSettings = ({
   userEmail,
   vendorId,
-  vendorSlug,
   inquiriesOptedOutAt,
 }: VendorSettingsProps) => {
   const { addNotification } = useNotification();
@@ -118,7 +116,7 @@ export const VendorSettings = ({
     const newValue = !inquiryEnabled;
     setInquiryEnabled(newValue);
     setIsUpdatingInquiry(true);
-    const result = await updateInquiryAvailability(vendorId, newValue, vendorSlug);
+    const result = await updateInquiryAvailability(vendorId, newValue);
     if (result?.error) {
       setInquiryEnabled(!newValue);
       addNotification(result.error || 'Failed to update inquiry settings', 'error');
