@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   createUser: vi.fn(),
   deleteUser: vi.fn(),
-  revalidateVendor: vi.fn(),
+  invalidateVendor: vi.fn(),
   record: vi.fn(),
   isClaimProfileEnabled: vi.fn(),
 }));
@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase/clients/adminClient", () => ({
     auth: { admin: { createUser: mocks.createUser, deleteUser: mocks.deleteUser } },
   },
 }));
-vi.mock("@/lib/actions/revalidate", () => ({ revalidateVendor: mocks.revalidateVendor }));
+vi.mock("@/lib/cache/invalidate", () => ({ invalidateVendor: mocks.invalidateVendor }));
 vi.mock("@/lib/monitoring/claimLinkEvents", () => ({ recordClaimLinkOutcome: mocks.record }));
 vi.mock("@/lib/env/env", () => ({ isClaimProfileEnabled: mocks.isClaimProfileEnabled }));
 
@@ -87,7 +87,7 @@ beforeEach(() => {
   mocks.isClaimProfileEnabled.mockReturnValue(true);
   mocks.createUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   mocks.deleteUser.mockResolvedValue({ error: null });
-  mocks.revalidateVendor.mockResolvedValue(undefined);
+  mocks.invalidateVendor.mockResolvedValue(undefined);
   mocks.record.mockResolvedValue(undefined);
 });
 
@@ -227,13 +227,13 @@ describe("signUpAndClaimVendor: one outcome per exit", () => {
       slug: "acme",
     },
     {
-      name: "revalidate throws after a successful claim",
+      name: "invalidate throws after a successful claim",
       arrange: () => {
         queueFlow();
-        mocks.revalidateVendor.mockRejectedValue(new Error("cache down"));
+        mocks.invalidateVendor.mockRejectedValue(new Error("cache down"));
       },
       expected: { success: true, type: "created", userId: "u1" },
-      outcome: "revalidate_failed",
+      outcome: "invalidate_failed",
       slug: "acme",
     },
     {
@@ -315,12 +315,12 @@ describe("signUpAndClaimVendor: side effects", () => {
     });
   });
 
-  it("deletes the new user when the claim fails, and skips finalize + revalidate", async () => {
+  it("deletes the new user when the claim fails, and skips finalize + invalidate", async () => {
     queueFlow({ claimProfileUpdate: fail("db down") });
     await signUpAndClaimVendor(EMAIL, "tok", "pw");
 
     expect(mocks.deleteUser).toHaveBeenCalledWith("u1");
-    expect(mocks.revalidateVendor).not.toHaveBeenCalled();
+    expect(mocks.invalidateVendor).not.toHaveBeenCalled();
   });
 
   it("links the profile to the vendor with the vendor role", async () => {
@@ -346,7 +346,7 @@ describe("signUpAndClaimVendor: side effects", () => {
       })
     );
     expect(flow.finalUpdate.eq).toHaveBeenCalledWith("id", "v1");
-    expect(mocks.revalidateVendor).toHaveBeenCalledWith("acme");
+    expect(mocks.invalidateVendor).toHaveBeenCalledWith("acme");
   });
 
   it("leaves the token alone when the claim fails", async () => {

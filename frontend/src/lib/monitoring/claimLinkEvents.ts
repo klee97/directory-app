@@ -19,7 +19,7 @@ const OUTCOMES = {
   recaptcha_failed: { severity: "warning", alert: false },
   invalid_token: { severity: "warning", alert: true },
   expired_claim_link: { severity: "warning", alert: false },
-  revalidate_failed: { severity: "warning", alert: true },
+  invalidate_failed: { severity: "warning", alert: true },
   email_exists: { severity: "warning", alert: true },
   email_mismatch: { severity: "warning", alert: true },
 

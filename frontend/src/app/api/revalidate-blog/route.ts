@@ -1,5 +1,5 @@
-import { revalidateBlog } from '@/lib/actions/revalidate';
 import { apiError, apiSuccess } from '@/lib/api/respond';
+import { invalidateBlog } from '@/lib/cache/invalidate';
 import { NextRequest } from 'next/server';
 
 const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET;
@@ -10,6 +10,6 @@ export async function POST(request: NextRequest) {
     return apiError('Unauthorized', 401);
   }
 
-  revalidateBlog();
+  invalidateBlog();
   return apiSuccess({ revalidated: true, scope: 'all-posts' });
 }

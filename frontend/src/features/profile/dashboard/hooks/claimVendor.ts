@@ -2,10 +2,10 @@
 
 import { supabaseAdminClient } from '@/lib/supabase/clients/adminClient';
 import { UserRole } from '@/lib/auth/userRole';
-import { revalidateVendor } from '@/lib/actions/revalidate';
 import { isClaimProfileEnabled } from '@/lib/env/env';
 import { type ClaimLinkOutcome, recordClaimLinkOutcome } from '@/lib/monitoring/claimLinkEvents';
 import { normalizeEmail } from '@/lib/profile/normalizeEmail';
+import { invalidateVendor } from '@/lib/cache/invalidate';
 
 /**
  * Verification happens when the claim page loads, but the form posts the token
@@ -288,14 +288,14 @@ export async function signUpAndClaimVendor(email: string, accessToken: string, p
     };
   }
 
-  let revalidateFailed = false;
+  let invalidateFailed = false;
   try {
-    await revalidateVendor(vendor.slug);
+    await invalidateVendor(vendor.slug);
   } catch (e) {
-    revalidateFailed = true;
-    console.error(`signUpAndClaimVendor: revalidateVendor failed for "${vendor.slug}":`, e);
+    invalidateFailed = true;
+    console.error(`signUpAndClaimVendor: invalidateVendor failed for "${vendor.slug}":`, e);
   }
-  await record(revalidateFailed ? "revalidate_failed" : "claimed", vendor.slug);
+  await record(invalidateFailed ? "invalidate_failed" : "claimed", vendor.slug);
 
   return {
     success: true,
