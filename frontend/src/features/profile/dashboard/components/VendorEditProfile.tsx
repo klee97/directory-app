@@ -136,9 +136,13 @@ export default function VendorEditProfile({ vendor, tags }: VendorEditProfilePro
   };
 
   const handleSave = async (dataToSave: VendorFormData) => {
-    const draft = await createOrUpdateDraft(dataToSave, vendor.id, draftId);
-    setDraftId(draft.id);
-    const result = await publishDraft(draft.id);
+    const saved = await createOrUpdateDraft(dataToSave, vendor.id, draftId);
+    if (saved.error !== undefined) {
+      addNotification(`Failed to save changes: ${saved.error}`, 'error');
+      return;
+    }
+    setDraftId(saved.draft.id);
+    const result = await publishDraft(saved.draft.id);
     if (result.error) {
       console.error(result.error);
       addNotification(`Failed to save changes: ${result.error}`, 'error');

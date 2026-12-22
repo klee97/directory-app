@@ -23,9 +23,9 @@ const errorSpy = vi.spyOn(console, "error").mockImplementation(() => { });
 
 const queueUpdate = (
   error: { message: string } | null = null,
-  data: { slug: string } | null = error ? null : { slug: "acme" }
+  data: { slug: string | null } | null = error ? null : { slug: "acme" }
 ) => {
-  const chain = createChainable<{ slug: string }>({ data, error });
+  const chain = createChainable<{ slug: string | null }>({ data, error });
   mocks.from.mockReturnValueOnce(chain);
   return chain;
 };
@@ -119,6 +119,16 @@ describe("updateInquiryAvailability: results and cache", () => {
 
     expect(result.error).toBeTruthy();
     expect(mocks.invalidateVendor).not.toHaveBeenCalled();
+  });
+
+  it("succeeds without invalidating or logging when the vendor has no slug", async () => {
+    queueUpdate(null, { slug: null });
+
+    const result = await updateInquiryAvailability("HMUA-1", true);
+
+    expect(result).toEqual({ error: null });
+    expect(mocks.invalidateVendor).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it("still succeeds, and logs, when invalidation throws", async () => {

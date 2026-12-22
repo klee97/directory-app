@@ -6,7 +6,7 @@ import { formDataToDraft } from '@/lib/profile/formToDraftTranslator';
 import { updateVendor } from '@/features/profile/common/api/updateVendor';
 import { draftToVendorInput } from '@/lib/profile/draftToVendorInputTranslator';
 import { getCurrentUser } from '@/lib/auth/getUser';
-import { requireVendorEditor } from '@/lib/auth/requireVendorEditor';
+import { requireVendorEditor, vendorEditorErrorMessage } from '@/lib/auth/requireVendorEditor';
 
 
 /**
@@ -34,8 +34,15 @@ export async function createOrUpdateDraft(
   formData: VendorFormData,
   vendorId: string,
   existingDraftId: string | null
-): Promise<VendorDraft> {
-  const { user } = await requireVendorEditor(vendorId);
+): Promise<{ draft: VendorDraft; error?: never } | { draft?: never; error: string }> {
+  // Return errors rather than throw: Next.js hides a thrown server action's
+  // message in production, and the caller needs it to tell the user.
+  let user;
+  try {
+    ({ user } = await requireVendorEditor(vendorId));
+  } catch (err) {
+    return { error: vendorEditorErrorMessage(err) };
+  }
   const supabaseServerClient = await createServerClient();
 
   // Convert formData to draft
@@ -48,8 +55,11 @@ export async function createOrUpdateDraft(
     .select()
     .single();
 
-  if (error) throw error;
-  return data;
+  if (error || !data) {
+    console.error(`createOrUpdateDraft: failed to save draft for vendor ${vendorId}:`, error);
+    return { error: 'Failed to save draft. Please try again later.' };
+  }
+  return { draft: data };
 }
 
 /**

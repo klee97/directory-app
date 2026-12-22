@@ -25,6 +25,11 @@ export async function updateInquiryAvailability(vendorId: string, enabled: boole
     return { error: 'Failed to update inquiry settings. Please try again later.' };
   }
 
+  // A vendor without a slug has no public page, so there's no cache to clear.
+  if (!data.slug) {
+    return { error: null };
+  }
+
   // Invalidate using the slug read back from the DB, not one supplied by the
   // client, so callers can't bust the cache for an arbitrary vendor.
   try {
