@@ -33,10 +33,9 @@ const DRAWER_WIDTH = 400;
 interface VendorEditProfileProps {
   vendor: PortalVendor;
   tags: VendorTag[];
-  userId: string;
 }
 
-export default function VendorEditProfile({ vendor, tags, userId }: VendorEditProfileProps) {
+export default function VendorEditProfile({ vendor, tags }: VendorEditProfileProps) {
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('md'));
   const [smallScreenMenuOpen, setSmallScreenMenuOpen] = useState(true);
@@ -65,7 +64,7 @@ export default function VendorEditProfile({ vendor, tags, userId }: VendorEditPr
         setIsLoadingDraft(true);
 
         // Only load if there's an unpublished draft
-        const draft = await loadUnpublishedDraft(vendor.id, userId);
+        const draft = await loadUnpublishedDraft(vendor.id);
 
         if (draft) {
           // Found unpublished work - load it
@@ -84,7 +83,7 @@ export default function VendorEditProfile({ vendor, tags, userId }: VendorEditPr
     }
 
     checkForDraft();
-  }, [vendor.id, userId, addNotification]);
+  }, [vendor.id, addNotification]);
 
   // Create preview vendor object
   const previewVendor: Vendor = {
@@ -137,12 +136,24 @@ export default function VendorEditProfile({ vendor, tags, userId }: VendorEditPr
   };
 
   const handleSave = async (dataToSave: VendorFormData) => {
-    const draft = await createOrUpdateDraft(dataToSave, vendor.id, userId, draftId);
-    setDraftId(draft.id);
-    const result = await publishDraft(draft.id);
-    if (result.error) {
-      console.error(result.error);
-      addNotification(`Failed to save changes: ${result.error}`, 'error');
+    try {
+      const saved = await createOrUpdateDraft(dataToSave, vendor.id, draftId);
+      if (saved.error !== undefined) {
+        addNotification(`Failed to save changes: ${saved.error}`, 'error');
+        return;
+      }
+      setDraftId(saved.draft.id);
+      const result = await publishDraft(saved.draft.id);
+      if (result.error) {
+        console.error(result.error);
+        addNotification(`Failed to save changes: ${result.error}`, 'error');
+        return;
+      }
+    } catch (error) {
+      // Unexpected failures (not auth or DB errors, which come back as
+      // { error }). EditFormView would only log these, so tell the user here.
+      console.error('Save failed:', error);
+      addNotification('Failed to save changes. Please try again later.', 'error');
       return;
     }
     setFormData(dataToSave);

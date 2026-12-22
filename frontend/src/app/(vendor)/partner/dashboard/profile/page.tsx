@@ -41,5 +41,5 @@ async function VendorEditContent({ userId }: { userId: string }) {
   }
 
   const tags = await getTags();
-  return <VendorEditProfile vendor={vendor} tags={tags} userId={userId} />;
+  return <VendorEditProfile vendor={vendor} tags={tags} />;
 }

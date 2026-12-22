@@ -30,7 +30,6 @@ export default async function VendorSettingsPage() {
   return <VendorSettings
     userEmail={currentUser.email}
     vendorId={vendor.id}
-    vendorSlug={vendor.slug ?? undefined}
     inquiriesOptedOutAt={vendor.inquiries_opted_out_at}
   />;
 }

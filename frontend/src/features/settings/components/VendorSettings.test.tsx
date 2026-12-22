@@ -51,7 +51,7 @@ vi.mock('./ChangePasswordDialog', () => ({
 }));
 
 const USER_EMAIL = 'vendor@acme.com';
-const baseProps = { userEmail: USER_EMAIL, vendorId: 'HMUA-1', vendorSlug: 'acme' };
+const baseProps = { userEmail: USER_EMAIL, vendorId: 'HMUA-1' };
 
 function setup(props: Partial<React.ComponentProps<typeof VendorSettings>> = {}) {
   const user = userEvent.setup();
@@ -130,11 +130,11 @@ describe('VendorSettings: bridal inquiries toggle', () => {
     expect(getSwitch()).not.toBeChecked();
   });
 
-  it('disables inquiries, and notifies', async () => {
+  it('disables inquiries and notifies', async () => {
     const { user, getSwitch } = setup();
     await user.click(getSwitch());
 
-    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', false, 'acme'));
+    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', false));
     expect(mocks.addNotification).toHaveBeenCalledWith('Bridal inquiries disabled');
     expect(getSwitch()).not.toBeChecked();
   });
@@ -143,7 +143,7 @@ describe('VendorSettings: bridal inquiries toggle', () => {
     const { user, getSwitch } = setup({ inquiriesOptedOutAt: '2026-01-01T00:00:00Z' });
     await user.click(getSwitch());
 
-    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', true, 'acme'));
+    await waitFor(() => expect(mocks.updateInquiryAvailability).toHaveBeenCalledWith('HMUA-1', true));
     expect(mocks.addNotification).toHaveBeenCalledWith('Bridal inquiries enabled');
     expect(getSwitch()).toBeChecked();
   });

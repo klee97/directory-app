@@ -1,6 +1,6 @@
 "use server";
 
-import { CurrentUser, getCurrentUser } from "@/lib/auth/getUser";
+import { requireVendorEditor, vendorEditorErrorMessage } from "@/lib/auth/requireVendorEditor";
 import { createServerClient } from "@/lib/supabase/clients/serverClient";
 
 
@@ -13,21 +13,42 @@ export async function updateMediaConsent({
   credits: string | null;
   consentGiven: boolean;
 }) {
-  const currentUser: CurrentUser | null = await getCurrentUser();
-  if (!currentUser || !currentUser.email) {
-    console.error("Authentication error: No active session");
-    return { success: false, error: "You must be logged in to perform this action" };
-  }
-
   const supabaseServerClient = await createServerClient();
 
-  const { error } = await supabaseServerClient
+  // mediaId comes from the caller, so look up which vendor it belongs to and
+  // check the caller may edit that vendor before touching it.
+  const { data: media, error: mediaError } = await supabaseServerClient
+    .from("vendor_media")
+    .select("vendor_id")
+    .eq("id", mediaId)
+    .maybeSingle();
+
+  if (mediaError || !media?.vendor_id) {
+    return { success: false, error: "Media not found" };
+  }
+
+  try {
+    await requireVendorEditor(media.vendor_id);
+  } catch (err) {
+    return { success: false, error: vendorEditorErrorMessage(err) };
+  }
+
+  const { data: updated, error } = await supabaseServerClient
     .from("vendor_media")
     .update({ consent_given: consentGiven, credits })
-    .eq("id", mediaId);
+    .eq("id", mediaId)
+    .eq("vendor_id", media.vendor_id)
+    .select("id");
 
   if (error) {
-    return { success: false, error: `Failed to update media consent: ${error.message}` };
+    console.error(`updateMediaConsent: failed to update media ${mediaId}:`, error);
+    return { success: false, error: "Failed to update media consent. Please try again later." };
+  }
+
+  // Zero rows means the media moved to another vendor after the check above,
+  // so nothing was saved: don't report success.
+  if (!updated?.length) {
+    return { success: false, error: "Media not found" };
   }
 
   return { success: true };
