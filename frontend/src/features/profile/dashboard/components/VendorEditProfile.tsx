@@ -136,16 +136,24 @@ export default function VendorEditProfile({ vendor, tags }: VendorEditProfilePro
   };
 
   const handleSave = async (dataToSave: VendorFormData) => {
-    const saved = await createOrUpdateDraft(dataToSave, vendor.id, draftId);
-    if (saved.error !== undefined) {
-      addNotification(`Failed to save changes: ${saved.error}`, 'error');
-      return;
-    }
-    setDraftId(saved.draft.id);
-    const result = await publishDraft(saved.draft.id);
-    if (result.error) {
-      console.error(result.error);
-      addNotification(`Failed to save changes: ${result.error}`, 'error');
+    try {
+      const saved = await createOrUpdateDraft(dataToSave, vendor.id, draftId);
+      if (saved.error !== undefined) {
+        addNotification(`Failed to save changes: ${saved.error}`, 'error');
+        return;
+      }
+      setDraftId(saved.draft.id);
+      const result = await publishDraft(saved.draft.id);
+      if (result.error) {
+        console.error(result.error);
+        addNotification(`Failed to save changes: ${result.error}`, 'error');
+        return;
+      }
+    } catch (error) {
+      // Unexpected failures (not auth or DB errors, which come back as
+      // { error }). EditFormView would only log these, so tell the user here.
+      console.error('Save failed:', error);
+      addNotification('Failed to save changes. Please try again later.', 'error');
       return;
     }
     setFormData(dataToSave);

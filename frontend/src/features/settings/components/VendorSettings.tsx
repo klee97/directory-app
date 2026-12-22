@@ -116,14 +116,20 @@ export const VendorSettings = ({
     const newValue = !inquiryEnabled;
     setInquiryEnabled(newValue);
     setIsUpdatingInquiry(true);
-    const result = await updateInquiryAvailability(vendorId, newValue);
-    if (result?.error) {
+    try {
+      const result = await updateInquiryAvailability(vendorId, newValue);
+      if (result?.error) {
+        setInquiryEnabled(!newValue);
+        addNotification(result.error || 'Failed to update inquiry settings', 'error');
+      } else {
+        addNotification(newValue ? 'Bridal inquiries enabled' : 'Bridal inquiries disabled');
+      }
+    } catch {
       setInquiryEnabled(!newValue);
-      addNotification(result.error || 'Failed to update inquiry settings', 'error');
-    } else {
-      addNotification(newValue ? 'Bridal inquiries enabled' : 'Bridal inquiries disabled');
+      addNotification('Failed to update inquiry settings', 'error');
+    } finally {
+      setIsUpdatingInquiry(false);
     }
-    setIsUpdatingInquiry(false);
   };
 
   return (

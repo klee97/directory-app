@@ -11,8 +11,8 @@ vi.mock("@/lib/auth/getUser", () => ({
   getCurrentUser: () => mockGetCurrentUser(),
 }));
 
-import { requireVendorEditor, vendorEditorErrorMessage } from "./requireVendorEditor";
-import { ForbiddenError, UnauthorizedError } from "./requireAdmin";
+import { requireVendorEditor, vendorEditorErrorMessage } from "@/lib/auth/requireVendorEditor";
+import { ForbiddenError, UnauthorizedError } from "@/lib/auth/requireAdmin";
 
 const USER = { userId: "user-1", email: "v@example.com" };
 

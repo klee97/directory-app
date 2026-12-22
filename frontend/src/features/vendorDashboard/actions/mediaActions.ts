@@ -33,14 +33,22 @@ export async function updateMediaConsent({
     return { success: false, error: vendorEditorErrorMessage(err) };
   }
 
-  const { error } = await supabaseServerClient
+  const { data: updated, error } = await supabaseServerClient
     .from("vendor_media")
     .update({ consent_given: consentGiven, credits })
     .eq("id", mediaId)
-    .eq("vendor_id", media.vendor_id);
+    .eq("vendor_id", media.vendor_id)
+    .select("id");
 
   if (error) {
-    return { success: false, error: `Failed to update media consent: ${error.message}` };
+    console.error(`updateMediaConsent: failed to update media ${mediaId}:`, error);
+    return { success: false, error: "Failed to update media consent. Please try again later." };
+  }
+
+  // Zero rows means the media moved to another vendor after the check above,
+  // so nothing was saved: don't report success.
+  if (!updated?.length) {
+    return { success: false, error: "Media not found" };
   }
 
   return { success: true };
